@@ -10,7 +10,8 @@ language hosts and providers, and changes where state lives and how a run decide
 - Each taggable resource carries two markers, `plunge-stack` and `plunge-urn`, written in its create
   call (tags on AWS and Azure, digests in labels on Google Cloud and Kubernetes).
 - A `plunge+<store>` backend (`file`, `s3`, `gs`, `azblob`, `k8s`) keeps one record per resource, each
-  write conditional, with no stack lock.
+  write conditional, with no stack lock. The checkpoint holds the record of ownership, and the stack
+  lock protects that record. Move the record onto the resource and that lock isn't needed.
 - An unnamed resource of a covered type gets the same name on every run, and a saved plan whose
   records moved is refused (exit 40). Each delete is checked against the live marker
   (INTENTIUS/plunge#37).
@@ -51,7 +52,10 @@ covers the macOS quarantine step, a permanent `PATH` and uninstalling.
 
 Forked from [pulumi/pulumi](https://github.com/pulumi/pulumi) master at `7e12743da8` (2026-10-25,
 after the 3.272.0 release), with upstream history kept. The `upstream` remote points at pulumi/pulumi,
-merged in, never rebased.
+merged in, never rebased. The scheduled merge of 2026-10-26 stopped on a conflict in
+`sdk/go/auto/automation/commands.go` and waits for a person
+([#24](https://github.com/INTENTIUS/plunge/issues/24)). Until a person resolves it, the fork stays on
+the upstream release it started from.
 
 Choices that keep those merges cheap:
 

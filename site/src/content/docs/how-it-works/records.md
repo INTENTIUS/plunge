@@ -25,10 +25,8 @@ re-encrypted secret is compared by plaintext, so a new ciphertext is no change.
 ## Records hold the full state
 
 A resource record holds its checkpoint content: inputs, outputs, and secrets
-as ciphertext under the stack's secrets provider. None of it is a disposable
-cache, unlike choudoufu, whose records hold only the state a live read leaves
-out; [#38](https://github.com/INTENTIUS/plunge/issues/38)'s report recommends
-keeping full records. Guard the store like a state file.
+as ciphertext under the stack's secrets provider. choudoufu's records hold
+only the state a live read leaves out. Guard the store like a state file.
 
 ## The five stores
 

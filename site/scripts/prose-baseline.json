@@ -2,12 +2,9 @@
  "site/src/content/docs/how-it-works/concurrency.md": {
   "tricolon/comma-series": 1
  },
- "site/src/content/docs/how-it-works/records.md": {
-  "dead-metaphor/rare-lemma": 1
- },
  "site/src/data/rooms.ts": {
   "discourse/staccato-register": 1,
-  "tricolon/comma-series": 2,
+  "tricolon/comma-series": 1,
   "discourse/punchy-fragments": 3,
   "repetition/near-duplicate": 1,
   "anaphora/repeated-opening": 1,
