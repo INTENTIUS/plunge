@@ -6,11 +6,16 @@ prompt: |
   Never run `plunge up`, `plunge destroy` or `plunge stack adopt --yes`, approve or apply a saved plan, or merge; never edit or remove a plunge-stack or plunge-urn tag or label by hand.
 ---
 
-Your cloud already decides who may act on a resource by the tags on it. This is
-[ABAC](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html),
-and the check happens at the moment of access. IAM checks each call. The tool decides which calls to
-make, and Pulumi decides that from its checkpoint. plunge reads the marker on the live object before
-it deletes it, and before it binds or imports an existing one.
+Your org already has tags, governs who may write them and fences roles by them.
+This is [ABAC](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html).
+Most of your tooling finds its targets by asking the cloud for those tags.
+Pulumi remembers its targets in a checkpoint, and a resource belongs to the
+stack whose checkpoint lists it. So ownership is kept twice, and every change
+of owner has to be made in both.
+
+plunge writes ownership onto each resource as two tags. It reads them on the
+live object before a delete, a bind or an import. The backend still keeps one
+record per resource.
 
 plunge, a fork of [pulumi/pulumi](https://github.com/pulumi/pulumi), runs the
 same programs, SDKs and providers, and changes where state lives and how a run
