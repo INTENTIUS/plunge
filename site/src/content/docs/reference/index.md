@@ -70,6 +70,7 @@ A test fails if an upstream merge adds a code equal to 40.
 | `CollisionError` | two or more live objects carry one resource's markers |
 | `DeleteRefusedError` | a live object's marker does not name this stack and resource ([#37](https://github.com/INTENTIUS/plunge/issues/37)) |
 | `ImportRefusedError` | an `import:` of an object carrying another stack's marker, or of a type with create-only tags ([#51](https://github.com/INTENTIUS/plunge/issues/51)) |
+| `UpdateRefusedError` | an update of an object whose marker names another stack or another resource ([#86](https://github.com/INTENTIUS/plunge/issues/86)) |
 | `RandomAutonamePatternError` | a random `pulumi:autonaming` pattern on a covered type |
 | `MissingReferenceError` | a record refers to a parent, dependency or provider no record holds |
 | `ContractRefusedError` | a bucket setting failed or could not be read |
