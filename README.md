@@ -4,6 +4,12 @@ Resource-level concurrency for Pulumi.
 
 The engine plywood can run with `engine: plunge`.
 
+Your cloud already decides who may act on a resource by the tags on it. This is
+[ABAC](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html),
+and the check happens at the moment of access. IAM checks each call. The tool decides which calls to
+make, and Pulumi decides that from its checkpoint. plunge reads the marker on the live object before
+it deletes it, and before it binds or imports an existing one.
+
 plunge runs stock Pulumi's programs, SDKs,
 language hosts and providers, and changes where state lives and how a run decides ownership:
 

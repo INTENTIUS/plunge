@@ -6,6 +6,12 @@ prompt: |
   Never run `plunge up`, `plunge destroy` or `plunge stack adopt --yes`, approve or apply a saved plan, or merge; never edit or remove a plunge-stack or plunge-urn tag or label by hand.
 ---
 
+Your cloud already decides who may act on a resource by the tags on it. This is
+[ABAC](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html),
+and the check happens at the moment of access. IAM checks each call. The tool decides which calls to
+make, and Pulumi decides that from its checkpoint. plunge reads the marker on the live object before
+it deletes it, and before it binds or imports an existing one.
+
 plunge, a fork of [pulumi/pulumi](https://github.com/pulumi/pulumi), runs the
 same programs, SDKs and providers, and changes where state lives and how a run
 decides ownership.
