@@ -1,6 +1,6 @@
 # plunge
 
-Per-resource locking for Pulumi.
+Resource-level concurrency for Pulumi.
 
 The engine plywood can run with `engine: plunge`.
 

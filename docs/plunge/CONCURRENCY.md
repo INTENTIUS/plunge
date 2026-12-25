@@ -483,6 +483,8 @@ kept each as built.
 
 ## CI
 
-Serialize applies against one estate in CI anyway, where the real mutex has
-always been. Two estates need none
-([claim 13](https://github.com/INTENTIUS/choudoufu/blob/main/live/smoke/claims/the-tag-is-the-boundary.md)).
+Jobs that change different resources of one stack run together. Two jobs that
+touch the same record are refused by name. A run that changes a resource
+depending on one another run has in flight is refused before the provider is
+called (`InFlightDependencyError`). Serialise such jobs, or run the refused one
+again. Two stacks need no coordination.
