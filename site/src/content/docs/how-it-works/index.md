@@ -39,7 +39,10 @@ of creating a second.
 ## On a plunge backend
 
 Stock Pulumi keeps one checkpoint file per stack and orders updates with its
-stack lock. With `plunge+<store>`, each row below works differently.
+stack lock. The checkpoint holds the record of ownership, and the stack lock
+protects that record. Move the record onto the resource and that lock isn't
+needed. The `plunge+<store>` backend still keeps one record per resource, and
+each row below works differently.
 
 | | On `plunge+<store>` |
 |---|---|
