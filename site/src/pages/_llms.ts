@@ -28,7 +28,7 @@ export async function pages() {
 
 export const PREAMBLE = `# plunge
 
-> Per-resource locking for Pulumi.
+> Resource-level concurrency for Pulumi.
 
 The source, and the reference material the site links to, is at https://github.com/INTENTIUS/plunge.
 

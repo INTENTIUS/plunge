@@ -74,7 +74,7 @@ export const PRODUCTS = [
 	{
 		id: 'choudoufu',
 		name: 'choudoufu',
-		oneLiner: 'Per-resource locking for OpenTofu.',
+		oneLiner: 'Resource-level concurrency for OpenTofu.',
 		changes: 'choudoufu is a build of OpenTofu. `choudoufu live-check` tells you offline whether your configuration runs as it is. A state file holds the record of ownership, and the state lock protects that record. choudoufu writes the record onto each cloud object as an ownership marker and keeps one record per resource, so that lock is not needed and two applies of saved plans that change different resources run at the same time.',
 		fits: "The engine terragucci can run, with binary: choudoufu. It uses chant's ownership markers, and chant can run it.",
 		starts: {
@@ -96,7 +96,7 @@ export const PRODUCTS = [
 	{
 		id: 'plunge',
 		name: 'plunge',
-		oneLiner: 'Per-resource locking for Pulumi.',
+		oneLiner: 'Resource-level concurrency for Pulumi.',
 		changes: 'plunge is a fork of Pulumi with a drop-in CLI that runs your programs as they are. The checkpoint holds the record of ownership, and the stack lock protects that record. plunge writes the record onto each cloud object as two ownership tags, its markers, and keeps one record per resource. So that lock is not needed, and two runs that change different resources of one stack do not wait for each other.',
 		fits: "The engine plywood can run, with engine: plunge. It uses chant's ownership markers, and chant can run it.",
 		starts: {
