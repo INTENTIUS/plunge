@@ -47,6 +47,7 @@ service; the service authorization reference lists them.
 
 ## Guarding the marker
 
+Who may write a tag is an ABAC question, and your IAM answers it.
 An SCP denying removal of `plunge-` tag keys keeps the markers in member
 accounts. plunge refuses a provider configuration that would hide them
 ([Adopt](/plunge/aws/adopt/)).

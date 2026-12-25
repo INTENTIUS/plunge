@@ -135,11 +135,12 @@ type runConfig struct {
 	markers bool              // set Target.Markers and Target.Binder, as the plunge backend does
 	listers map[Family]Lister // the bind phase's listers; nil binds against nothing
 	refresh bool              // refresh before the update (preview --refresh)
+	program bool              // refresh through the program (--run-program)
 	dryRun  bool              // a preview: nothing is written
 	persist bool              // write records through the record persister
 	base    *deploy.Snapshot  // the snapshot to run against in place of the records' (a stock back-out run)
 	marks   *ledger           // receives the run's ledger, when set
-	vet     bool              // set Target.DeleteVetter and Target.ImportVetter, as the plunge backend does
+	vet     bool              // set the target's delete, import and update vetters, as the plunge backend does
 	destroy bool              // run a destroy in place of an update
 }
 
@@ -187,6 +188,9 @@ func run(
 	if cfg.vet {
 		target.DeleteVetter = newDeleteVetter(newCatalog(), l)
 		target.ImportVetter = newImportVetter(newCatalog(), marks)
+		if !cfg.destroy {
+			target.UpdateVetter = newUpdateVetter(newCatalog(), l)
+		}
 	}
 
 	var manager *backend.SnapshotManager
@@ -224,8 +228,9 @@ func run(
 		engineCtx.SnapshotManager = manager
 	}
 	opts := engine.UpdateOptions{
-		Parallel: 4,
-		Refresh:  cfg.refresh,
+		Parallel:       4,
+		Refresh:        cfg.refresh,
+		RefreshProgram: cfg.program,
 		HostFactory: func(context.Context, diag.Sink, diag.Sink, plugin.DebugContext) (plugin.Host, error) {
 			return host, nil
 		},

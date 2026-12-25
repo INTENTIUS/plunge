@@ -1809,6 +1809,7 @@ func (s *RefreshStep) Apply() (resource.Status, StepCompleteFunc, error) {
 		s.new.RefreshBeforeUpdate = refreshed.RefreshBeforeUpdate
 		s.new.Inputs = inputs
 		s.new.Outputs = outputs
+		s.deployment.plungeRefreshed.add(s.new)
 
 		var inputsChange, outputsChange bool
 		if s.old != nil {

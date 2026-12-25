@@ -17,7 +17,7 @@ per resource, so two runs can write to different resources at the same time
 
 A marker is a tag or label written on each cloud object a stack manages.
 `plunge-stack` names the owning stack and `plunge-urn` names the resource.
-Both are read before an object is bound or deleted
+A run reads both before it binds, updates or deletes an object
 ([Identity](../how-it-works/identity/)).
 
 ## plunge+ store

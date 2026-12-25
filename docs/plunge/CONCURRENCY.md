@@ -380,12 +380,14 @@ the `ownership` entry for each when the resource is created or updated. A
 record with no entry (written before entries, or with `PLUNGE_MARKERS=false`)
 is classed from the provider's schema at delete time.
 
-Where the marker comes from: with refresh on (the default for update and
-preview), the refreshed outputs hold the tags or labels, so the check makes
-no provider call. With refresh off (`PLUNGE_REFRESH=false`, or a `destroy`
-without `--refresh`), each marked object is read once through its provider's
-Read, the call a refresh makes under the stack's provider configuration, so
-it goes only to the endpoints the stack names (INTENTIUS/plunge#27).
+Where the marker comes from: for an object this run refreshed (the default for
+update and preview), the refreshed outputs hold the tags or labels, so the
+check makes no provider call. Any other marked object is read once through its
+provider's Read, the call a refresh makes under the stack's provider
+configuration, so it goes only to the endpoints the stack names
+(INTENTIUS/plunge#27). That covers `PLUNGE_REFRESH=false`, a `destroy` without
+`--refresh`, and a resource taken out of the program under `--run-program`,
+whose refresh reads only what the program registers (INTENTIUS/plunge#86).
 
 When it refuses: in `destroy`, before any step but the refresh. In `up`,
 deletes are generated after the program's registrations, so the refusal
@@ -426,6 +428,27 @@ that the bind phase turned into an import was found by its own markers, so it
 is not read again. An object of a create-only type that already carries this
 resource's markers can still join the stack: drop `import:` and the bind
 phase finds it by its markers, where plunge can list the type.
+
+## Updates: never over another owner's marker
+
+An update writes the injected markers over whatever the live object's tags
+hold. Before the update step exists, in `up` and `preview`, the live marker is
+read the way a delete's is (INTENTIUS/plunge#86):
+
+| The live object | Outcome |
+|---|---|
+| Carries this resource's markers | Updated |
+| Carries a marker naming another stack, or another resource of this stack | The run is refused (`UpdateRefusedError`); the object and its marker stay as they were |
+| Carries no marker, or this stack's `plunge-stack` with no `plunge-urn` | Updated, and the update writes this resource's markers |
+| Carries the markers of a URN this resource had before | Updated, and the markers are rewritten. The earlier URN is the record's or one the program lists in `aliases` |
+| Is of a type that carries no marker | Updated on the record's word |
+
+An unmarked object is updated because the update is what marks it: an adopted
+stack gets its markers this way, and so does an object whose tags were
+stripped. In `up --skip-preview` the refusal comes when the resource is
+reached, so updates made earlier in the run stay. `PLUNGE_MARKERS=false` turns
+this check off too. `plunge refresh` and the `plunge import` command do not
+check markers.
 
 ## Pending operations
 

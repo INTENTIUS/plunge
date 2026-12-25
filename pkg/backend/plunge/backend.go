@@ -485,6 +485,8 @@ func (b *plungeBackend) apply(
 		target.Autonames = newAutonamePolicy(cat, marks)
 		// The import vet (importvet.go, INTENTIUS/plunge#51): an `import:` is held to the injector's rules.
 		target.ImportVetter = newImportVetter(cat, marks)
+		// The update vet (updatevet.go, INTENTIUS/plunge#86): an update never writes over another owner's marker.
+		target.UpdateVetter = newUpdateVetter(cat, l)
 	}
 	// The delete vet (deletevet.go, INTENTIUS/plunge#37): the live marker decides every delete, destroy included.
 	if (programDriven(kind) || kind == apitype.DestroyUpdate) && markersEnabled() {

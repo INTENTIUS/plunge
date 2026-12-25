@@ -341,6 +341,8 @@ type Deployment struct {
 	writeSnapshot bool
 	// the deployment target.
 	target *Target
+	// the states this run refreshed, for plunge's marker checks (plunge_updatevet.go).
+	plungeRefreshed plungeRefreshed
 	// the old resource snapshot for comparison.
 	prev *Snapshot
 	// true if prev has resources that require a refresh before update.

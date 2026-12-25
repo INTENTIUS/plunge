@@ -51,6 +51,10 @@ type Target struct {
 	// (plunge_importvet.go, INTENTIUS/plunge#51). Nil keeps upstream's behaviour.
 	ImportVetter ImportVetter
 
+	// UpdateVetter, when set, is asked about every in-place update before its step exists, and may refuse the run
+	// (plunge_updatevet.go, INTENTIUS/plunge#86). Nil keeps upstream's behaviour.
+	UpdateVetter UpdateVetter
+
 	// Markers, when set, injects ownership markers into every custom, non-provider resource's inputs after the
 	// stack transforms run, and vets every provider's configuration (plunge_markers.go, INTENTIUS/plunge#7). Nil
 	// keeps upstream's behaviour.

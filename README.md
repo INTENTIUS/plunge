@@ -4,6 +4,16 @@ Resource-level concurrency for Pulumi.
 
 The engine plywood can run with `engine: plunge`.
 
+Your org already has tags, governs who may write them and fences roles by them.
+This is [ABAC](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html).
+Pulumi can see those tags, and for ownership it treats its own checkpoint as
+the authority. So ownership is kept twice, and every change of owner has to be
+made in both.
+
+plunge treats the tags as the authority. It reads them on the live object
+before a delete, an update, a bind or an import. The backend stays, and
+ownership is decoupled from it.
+
 plunge runs stock Pulumi's programs, SDKs,
 language hosts and providers, and changes where state lives and how a run decides ownership:
 

@@ -30,8 +30,8 @@ import (
 //
 // What it is asked about: every custom, non-provider state the run deletes because the program did not register it
 // (or because this is a destroy), that DeleteGuard did not keep, that is not external (a read resource's delete
-// touches nothing) and not retained on delete. With refresh on, each state handed over holds the outputs the
-// refresh just read, so the vetter needs no provider call; with refresh off it reads the object once through the
+// touches nothing) and not retained on delete. A state this run refreshed holds the outputs the refresh just read
+// (DeleteCandidate.Refreshed), so the vetter needs no provider call; it reads any other object once through the
 // provider it is handed, the same Read a refresh makes under the stack's provider configuration.
 //
 // The delete half of a replacement is asked too (INTENTIUS/plunge#51), with DeleteCandidate.Replacement set: a
@@ -52,10 +52,7 @@ type DeleteVetter interface {
 // DeleteVetRequest is everything one run would delete.
 type DeleteVetRequest struct {
 	Deletes []DeleteCandidate
-	// Refreshed reports that this run refreshed before generating its deletes, so each candidate's outputs are the
-	// live object's as of this run.
-	Refreshed bool
-	DryRun    bool
+	DryRun  bool
 	// Diag is the deployment's diagnostic sink, for the vetter's notes (a record-owned delete, say), which then
 	// arrive as engine diagnostic events.
 	Diag diag.Sink
@@ -65,6 +62,9 @@ type DeleteVetRequest struct {
 type DeleteCandidate struct {
 	// State is the resource's state: the refreshed one when this run refreshed it.
 	State *pkgresource.State
+	// Refreshed reports that State's outputs are the live object's, read by this run's refresh. A run that refreshes
+	// through the program (--run-program) never refreshes what the program stopped registering.
+	Refreshed bool
 	// Provider is the plugin that manages the resource, nil when it could not be loaded.
 	Provider plugin.Provider
 	// ProviderURN and ProviderInputs are the provider resource's URN and inputs, nil when unknown.
@@ -105,7 +105,7 @@ func (sg *stepGenerator) plungeDeleteCandidate(
 	if !res.Custom || sdkproviders.IsProviderType(res.Type) || res.External || res.RetainOnDelete || res.ID == "" {
 		return DeleteCandidate{}, false, nil
 	}
-	c := DeleteCandidate{State: res, Replacement: replacement}
+	c := DeleteCandidate{State: res, Replacement: replacement, Refreshed: sg.deployment.plungeRefreshed.has(res)}
 	if res.Provider != "" {
 		if err := sg.deployment.EnsureProvider(res.Provider); err != nil {
 			return DeleteCandidate{}, false, err
@@ -134,10 +134,9 @@ func (sg *stepGenerator) askPlungeDeleteVetter(deletes []DeleteCandidate) error 
 		ctx = sg.deployment.ctx.Base()
 	}
 	err := sg.deployment.target.DeleteVetter.VetDeletes(ctx, DeleteVetRequest{
-		Deletes:   deletes,
-		Refreshed: sg.deployment.opts.Refresh,
-		DryRun:    sg.deployment.opts.DryRun,
-		Diag:      sg.deployment.Diag(),
+		Deletes: deletes,
+		DryRun:  sg.deployment.opts.DryRun,
+		Diag:    sg.deployment.Diag(),
 	})
 	if err != nil {
 		return err
@@ -241,6 +240,10 @@ func (sg *stepGenerator) vetPlungeDeletes(
 	// A destroy that runs the program deletes what it registered, too.
 	for _, res := range sg.toDelete {
 		if isTargeted(res) {
+			// Its same step copied the old state's outputs, so it is as fresh as that state is.
+			if old := sg.deployment.olds[res.URN]; old != nil && old.ID == res.ID && sg.deployment.plungeRefreshed.has(old) {
+				sg.deployment.plungeRefreshed.add(res)
+			}
 			if err := add(res, false); err != nil {
 				return err
 			}
