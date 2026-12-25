@@ -24,8 +24,8 @@ package plunge
 //     type pkg/identity classes markerless) is record-owned. Its record's ownership entry says so (by "record",
 //     written by the injector when the resource was created or last updated), and it is deleted on the record's
 //     word, with a note on the resource.
-//   - Any other type must carry this stack's markers on its live object. When the run refreshed (the default for
-//     update and preview, PLUNGE_REFRESH), the refreshed outputs hold the tags or labels and no provider call is
+//   - Any other type must carry this stack's markers on its live object. When the run refreshed it (the default
+//     for update and preview, PLUNGE_REFRESH), the refreshed outputs hold the tags or labels and no provider call is
 //     made. Otherwise the object is read once, through its provider's Read under the stack's own provider
 //     configuration: the same call a refresh makes, so it goes to the endpoints the stack names (plunge#27) and
 //     nowhere else. An object the read finds gone is deleted as today.
@@ -44,6 +44,7 @@ import (
 	"strings"
 
 	"github.com/pulumi/pulumi/pkg/v3/backend/plunge/markers"
+	pkgresource "github.com/pulumi/pulumi/pkg/v3/resource"
 	"github.com/pulumi/pulumi/pkg/v3/resource/deploy"
 	"github.com/pulumi/pulumi/pkg/v3/resource/plugin"
 	"github.com/pulumi/pulumi/sdk/v3/go/common/diag"
@@ -101,16 +102,45 @@ type deleteVetter struct {
 var _ deploy.DeleteVetter = (*deleteVetter)(nil)
 
 func newDeleteVetter(c *catalog, l *loaded) *deleteVetter {
-	v := &deleteVetter{catalog: c, owners: map[resource.URN]*ownershipEntry{}}
-	if l != nil {
-		v.keys = l.keys
-		for _, k := range l.records {
-			if k.resource != nil && k.resource.Ownership != nil {
-				v.owners[k.resource.URN] = k.resource.Ownership
-			}
+	keys, owners := recordedOwners(l)
+	return &deleteVetter{catalog: c, keys: keys, owners: owners}
+}
+
+// recordedOwners is each record's ownership entry, by URN, and the stack's record keys.
+func recordedOwners(l *loaded) (stackKeys, map[resource.URN]*ownershipEntry) {
+	owners := map[resource.URN]*ownershipEntry{}
+	if l == nil {
+		return stackKeys{}, owners
+	}
+	for _, k := range l.records {
+		if k.resource != nil && k.resource.Ownership != nil {
+			owners[k.resource.URN] = k.resource.Ownership
 		}
 	}
-	return v
+	return l.keys, owners
+}
+
+// unlocatedMarkers is the refusal for an object its record says is marked, of a type plunge cannot find markers on.
+func unlocatedMarkers(typ tokens.Type, reason string) string {
+	return fmt.Sprintf("its record says the live object carries this stack's markers, but plunge cannot tell where "+
+		"they are on %s (%s), so it cannot check them", typ, reason)
+}
+
+// readLive reads st's live object through its provider. Nil outputs mean the object is gone; a provider may return
+// outputs together with an error.
+func readLive(ctx context.Context, prov plugin.Provider, st *pkgresource.State) (resource.PropertyMap, error) {
+	resp, err := prov.Read(ctx, plugin.ReadRequest{
+		URN:    st.URN,
+		Name:   st.URN.Name(),
+		Type:   st.Type,
+		ID:     st.ID,
+		Inputs: resource.FromResourcePropertyMap(st.Inputs),
+		State:  resource.FromResourcePropertyMap(st.Outputs),
+	})
+	if resp.Outputs == nil {
+		return nil, err
+	}
+	return resource.ToResourcePropertyMap(*resp.Outputs), err
 }
 
 // VetDeletes implements deploy.DeleteVetter.
@@ -179,8 +209,7 @@ func (v *deleteVetter) vet(
 			note("plunge: deleting on its record's word: %s carries no ownership marker (%s)", st.Type, reason)
 			return refusal, true
 		}
-		refusal.Detail = fmt.Sprintf("its record says the live object carries this stack's markers, but plunge "+
-			"cannot tell where they are on %s (%s), so it cannot check them", st.Type, reason)
+		refusal.Detail = unlocatedMarkers(st.Type, reason)
 		return refusal, false
 	}
 
@@ -191,29 +220,21 @@ func (v *deleteVetter) vet(
 	}
 
 	outputs := st.Outputs
-	if !req.Refreshed {
+	if !c.Refreshed {
 		if c.Provider == nil {
 			refusal.Detail = "its provider is not loaded, so plunge cannot read the live object's marker"
 			return refusal, false
 		}
-		resp, err := c.Provider.Read(ctx, plugin.ReadRequest{
-			URN:    st.URN,
-			Name:   st.URN.Name(),
-			Type:   st.Type,
-			ID:     st.ID,
-			Inputs: resource.FromResourcePropertyMap(st.Inputs),
-			State:  resource.FromResourcePropertyMap(st.Outputs),
-		})
+		outputs, err = readLive(ctx, c.Provider, st)
 		switch {
 		case err != nil:
 			refusal.Detail = fmt.Sprintf("plunge could not read the live object to check its marker: %v", err)
 			return refusal, false
-		case resp.Outputs == nil:
+		case outputs == nil:
 			// Already gone: nothing of anyone's is deleted, as before.
 			note("plunge: the live object %s is already gone", st.ID)
 			return refusal, true
 		}
-		outputs = resource.ToResourcePropertyMap(*resp.Outputs)
 	}
 
 	tags := tagsOf(outputs, info)

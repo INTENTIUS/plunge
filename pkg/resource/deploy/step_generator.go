@@ -2321,6 +2321,9 @@ func (sg *stepGenerator) continueStepsFromDiff(diffEvent ContinueResourceDiffEve
 		}
 
 		// If we fell through, it's an update.
+		if err := sg.vetPlungeUpdate(urn, goal, old, new, prov); err != nil {
+			return nil, err
+		}
 		sg.updates[urn] = true
 		if logging.V(7).Enabled() {
 			logging.V(7).Infof("Planner decided to update '%v' (oldprops=%v inputs=%v)", urn, old.Inputs, new.Inputs)
@@ -2335,6 +2338,9 @@ func (sg *stepGenerator) continueStepsFromDiff(diffEvent ContinueResourceDiffEve
 	// If resource was unchanged, but there were initialization errors, generate an empty update
 	// step to attempt to "continue" awaiting initialization.
 	if hasInitErrors {
+		if err := sg.vetPlungeUpdate(urn, goal, old, new, prov); err != nil {
+			return nil, err
+		}
 		sg.updates[urn] = true
 		oldViews := sg.deployment.GetOldViews(old.URN)
 		return []Step{NewUpdateStep(

@@ -29,7 +29,8 @@
 // DeleteVetter refuses a run, destroy included, that would delete an object whose live marker does not name the
 // stack (deletevet.go, INTENTIUS/plunge#37), the delete half of a replacement included (INTENTIUS/plunge#51).
 // ImportVetter holds an `import:` to the marker rules: a create-only-tags type, or an object another stack's marker
-// names, is refused before the import step exists (importvet.go, INTENTIUS/plunge#51).
+// names, is refused before the import step exists (importvet.go, INTENTIUS/plunge#51), and so is an
+// update of an object another owner's marker names (updatevet.go, INTENTIUS/plunge#86).
 //
 // docs/plunge/CONCURRENCY.md describes the behaviour for operators.
 package plunge
