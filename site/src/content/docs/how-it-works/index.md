@@ -6,15 +6,14 @@ prompt: |
   Never run `plunge up`, `plunge destroy` or `plunge stack adopt --yes`, approve or apply a saved plan, or merge; never edit or remove a plunge-stack or plunge-urn tag or label by hand.
 ---
 
-Your org already has tags, governs who may write them and fences roles by them.
-This is [ABAC](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html).
-Pulumi can see those tags, and for ownership it treats its own checkpoint as
-the authority. So ownership is kept twice, and every change of owner has to be
-made in both.
+Stock Pulumi decides what it owns from state. The tool's idea of ownership and
+your [ABAC](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html)
+policy are then two separate records that can disagree.
 
-plunge treats the tags as the authority. It reads them on the live object
-before a delete, an update, a bind or an import. The backend stays, and
-ownership is decoupled from it.
+plunge writes its own `plunge-stack` and `plunge-urn` tags on each taggable
+resource. It checks them on the live object before a delete, a bind or
+an import. On AWS your IAM policy can condition on `plunge-stack`
+([Gate](../aws/gate/)), so that check and your ABAC policy read the same record.
 
 plunge, a fork of [pulumi/pulumi](https://github.com/pulumi/pulumi), runs the
 same programs, SDKs and providers, and changes where state lives and how a run
@@ -48,17 +47,15 @@ of creating a second.
 
 ## On a plunge backend
 
-Stock Pulumi keeps one checkpoint file per stack and orders updates with its
-stack lock. The checkpoint holds the record of ownership, and the stack lock
-protects that record. Move the record onto the resource and that lock isn't
-needed. The `plunge+<store>` backend still keeps one record per resource, and
-each row below works differently.
+Stock Pulumi keeps one checkpoint file per stack. The `plunge+<store>` backend
+keeps one record per resource, and each taggable resource also names its owning
+stack in a tag or label. Each row below works differently.
 
 | | On `plunge+<store>` |
 |---|---|
 | Where state lives | one record per resource, per root output, and one for the secrets configuration |
-| Two updates at once | both run; [a conditional write per record](concurrency/) decides any clash |
 | A run that would delete an object | [checks the live marker first](deletes/) |
+| Two updates at once | both run; [a conditional write per record](concurrency/) decides any clash |
 | An unnamed resource | gets the [same name on every run](names/) |
 | A saved plan applied after the state moved | refused by name, exit 40, when any record it read has moved |
 | Stack history and backups | not kept; the commands are refused by name |

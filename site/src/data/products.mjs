@@ -74,8 +74,8 @@ export const PRODUCTS = [
 	{
 		id: 'choudoufu',
 		name: 'choudoufu',
-		oneLiner: 'Resource-level concurrency for OpenTofu.',
-		changes: 'Your org already fences roles by tag. This is ABAC. OpenTofu treats its own state file as the authority on ownership, so ownership is kept twice. choudoufu is a build of OpenTofu that treats the tag as the authority, and reads it before every action. `choudoufu live-check` tells you offline whether your configuration runs as it is. A state file holds the record of ownership, and the state lock protects that record. choudoufu writes the record onto each cloud object as an ownership marker and keeps one record per resource, so that lock is not needed and two applies of saved plans that change different resources run at the same time.',
+		oneLiner: "OpenTofu that selects by tag, in line with your org's ABAC.",
+		changes: "Attribute Based Access Control (ABAC) grants or denies permissions based on attributes, most often tags. Terraform and OpenTofu decide what they own from state, not from tags, so the tool's idea of ownership and your ABAC policy are two separate records that can disagree. choudoufu is a build of OpenTofu that writes its own ownership tags, tofu-estate and tofu-address, on each taggable resource and selects what it acts on by tag. On AWS your IAM policy can condition on tofu-estate, so the tool and your ABAC policy read the same record. `choudoufu live-check` tells you offline whether your configuration runs as it is.",
 		fits: "The engine terragucci can run, with binary: choudoufu. It uses chant's ownership markers, and chant can run it.",
 		starts: {
 			tofu: `${IO}/choudoufu/docs/use/migrate/`,
@@ -96,8 +96,8 @@ export const PRODUCTS = [
 	{
 		id: 'plunge',
 		name: 'plunge',
-		oneLiner: 'Resource-level concurrency for Pulumi.',
-		changes: 'Your org already fences roles by tag. This is ABAC. Pulumi treats its own checkpoint as the authority on ownership, so ownership is kept twice. plunge is a fork of Pulumi with a drop-in CLI that runs your programs as they are. It treats the tags as the authority, and reads them on the live object before a delete, an update, a bind or an import. The checkpoint holds the record of ownership, and the stack lock protects that record. plunge writes the record onto each cloud object as two ownership tags, its markers, and keeps one record per resource. So that lock is not needed, and two runs that change different resources of one stack do not wait for each other.',
+		oneLiner: "Pulumi that checks ownership by tag, in line with your org's ABAC.",
+		changes: "Attribute Based Access Control (ABAC) grants or denies permissions based on attributes, most often tags. Pulumi decides what it owns from state, not from tags, so the tool's idea of ownership and your ABAC policy are two separate records that can disagree. plunge is a fork of Pulumi with a drop-in CLI that runs your programs as they are. It writes its own ownership tags, plunge-stack and plunge-urn, on each taggable resource and checks them on the live object before a delete, a bind or an import. On AWS your IAM policy can condition on plunge-stack, so that check and your ABAC policy read the same record.",
 		fits: "The engine plywood can run, with engine: plunge. It uses chant's ownership markers, and chant can run it.",
 		starts: {
 			pulumiCloud: `${IO}/plunge/use/migrate/`,

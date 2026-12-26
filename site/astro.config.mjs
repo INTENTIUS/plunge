@@ -77,7 +77,7 @@ export default defineConfig({
 				ThemeProvider: './src/components/ThemeProvider.astro',
 				ThemeSelect: './src/components/ThemeSelect.astro',
 			},
-			description: 'Resource-level concurrency for Pulumi.',
+			description: "Pulumi that checks ownership by tag, in line with your org's ABAC.",
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/INTENTIUS/plunge' }],
 			editLink: {
 				baseUrl: 'https://github.com/INTENTIUS/plunge/edit/main/site/',

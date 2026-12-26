@@ -28,7 +28,7 @@ export async function pages() {
 
 export const PREAMBLE = `# plunge
 
-> Resource-level concurrency for Pulumi.
+> Pulumi that checks ownership by tag, in line with your org's ABAC.
 
 The source, and the reference material the site links to, is at https://github.com/INTENTIUS/plunge.
 
