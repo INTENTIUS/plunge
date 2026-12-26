@@ -54,25 +54,6 @@ object with another stack's marker is refused, and so is any type whose tags
 are create-only. An unmarked object imports and is marked by the next update
 ([#51](https://github.com/INTENTIUS/plunge/issues/51), open for that ruling).
 
-## Updates
-
-An update writes this stack's markers, so `up` and `preview` read the live
-marker first, the same way a delete does.
-
-| The live object | Outcome |
-|---|---|
-| carries this stack's `plunge-stack` and `plunge-urn` | updated |
-| is marked for another stack, or for another resource here | refused with `UpdateRefusedError`, and that marker stays |
-| takes markers but carries none | updated, and the update writes this stack's markers |
-| carries the marker of a URN this resource had before, named by `aliases` | updated, and the marker is rewritten |
-| is of a record-owned type | updated on the record's word |
-
-An unmarked object is updated because that is how an adopted stack gets its
-markers and how stripped ones are restored. Under `--skip-preview` the
-refusal comes when the resource is reached, so earlier updates stay.
-`plunge refresh` and the `plunge import` command run without this check. The code is in
-`pkg/backend/plunge/updatevet.go`.
-
 On the pinned floci, a destroy of an `aws-*` corpus program is refused on its
 SSM parameters, whose tags floci drops
 ([lex00/floci#263](https://github.com/lex00/floci/issues/263)).
