@@ -10,14 +10,14 @@ prompt: |
 
 A record is one resource's state, kept as its own object in a store. Stock
 Pulumi keeps a whole stack's state in one checkpoint file. Here there is one
-per resource, so two runs can write to different resources at the same time
+per resource, and each is written on its own condition
 ([Records](../how-it-works/records/)).
 
 ## Marker
 
 A marker is a tag or label written on each cloud object a stack manages.
 `plunge-stack` names the owning stack and `plunge-urn` names the resource.
-A run reads both before it binds, updates or deletes an object
+A run reads both before it binds, imports or deletes an object
 ([Identity](../how-it-works/identity/)).
 
 ## plunge+ store

@@ -1,18 +1,17 @@
 # plunge
 
-Resource-level concurrency for Pulumi.
+Pulumi that checks ownership by tag, in line with your org's ABAC.
 
 The engine plywood can run with `engine: plunge`.
 
-Your org already has tags, governs who may write them and fences roles by them.
-This is [ABAC](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html).
-Pulumi can see those tags, and for ownership it treats its own checkpoint as
-the authority. So ownership is kept twice, and every change of owner has to be
-made in both.
+Stock Pulumi decides what it owns from state. The tool's idea of ownership and
+your [ABAC](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html)
+policy are then two separate records that can disagree.
 
-plunge treats the tags as the authority. It reads them on the live object
-before a delete, an update, a bind or an import. The backend stays, and
-ownership is decoupled from it.
+plunge writes its own `plunge-stack` and `plunge-urn` tags on each taggable
+resource. It checks them on the live object before a delete, a bind or
+an import. On AWS your IAM policy can condition on `plunge-stack`, so that check
+and your ABAC policy read the same record.
 
 plunge runs stock Pulumi's programs, SDKs,
 language hosts and providers, and changes where state lives and how a run decides ownership:
@@ -20,8 +19,7 @@ language hosts and providers, and changes where state lives and how a run decide
 - Each taggable resource carries two markers, `plunge-stack` and `plunge-urn`, written in its create
   call (tags on AWS and Azure, digests in labels on Google Cloud and Kubernetes).
 - A `plunge+<store>` backend (`file`, `s3`, `gs`, `azblob`, `k8s`) keeps one record per resource, each
-  write conditional, with no stack lock. The checkpoint holds the record of ownership, and the stack
-  lock protects that record. Move the record onto the resource and that lock isn't needed.
+  write conditional.
 - An unnamed resource of a covered type gets the same name on every run, and a saved plan whose
   records moved is refused (exit 40). Each delete is checked against the live marker
   (INTENTIUS/plunge#37).

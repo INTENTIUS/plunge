@@ -121,7 +121,8 @@ export const ROOMS: Room[] = [
 		title: 'Evaluate',
 		lede: 'You are evaluating plunge and want to see what it does.',
 		works: [
-			'Runs on different resources of one stack proceed together, with no stack lock',
+			'Each taggable resource names its owning stack in a tag, which an IAM condition on AWS can read',
+			'Runs on different resources of one stack proceed together',
 			'scripts/plunge-baseline.sh compares plunge with stock Pulumi on seven corpus programs',
 		],
 		differs: DIFFERS,

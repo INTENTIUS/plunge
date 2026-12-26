@@ -266,7 +266,7 @@ func NewPulumiCmd() (*cobra.Command, func()) {
 		Version:       plunge.VersionString(),
 		SilenceErrors: true,
 		SilenceUsage:  true,
-		Long: "plunge - Resource-level concurrency for Pulumi.\n" +
+		Long: "plunge - Pulumi that checks ownership by tag, in line with your org's ABAC.\n" +
 			"\n" +
 			"plunge is a fork of Pulumi (https://github.com/INTENTIUS/plunge). It runs Pulumi programs\n" +
 			"and providers unchanged. Command examples below and in subcommand help use the upstream\n" +
